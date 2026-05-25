@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rumo | Controle de Homologação de Materiais</title>
+  <meta name="description" content="Painel estático para controle de homologações de materiais ferroviários da Rumo." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <aside class="sidebar" aria-label="Navegação principal">
+    <div class="brand">
+      <div class="brand-mark">R</div>
+      <div>
+        <strong>Rumo</strong>
+        <span>Homologação de Materiais</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a href="#dashboard" class="nav-link active" data-view-link="dashboard">Dashboard</a>
+      <a href="#kanban" class="nav-link" data-view-link="kanban">Esteira</a>
+      <a href="#projects" class="nav-link" data-view-link="projects">Projetos</a>
+      <a href="#calendar" class="nav-link" data-view-link="calendar">Prazos</a>
+      <a href="#settings" class="nav-link" data-view-link="settings">Dados</a>
+    </nav>
+
+    <div class="sidebar-card">
+      <span class="eyebrow">Foco da semana</span>
+      <strong id="sidebarFocus">Carregando...</strong>
+      <small>Priorize itens vencidos, ensaio de bitola após cura e relatórios aguardando validação.</small>
+    </div>
+  </aside>
+
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Especialista de Homologação</p>
+        <h1>Controle de homologação de materiais ferroviários</h1>
+      </div>
+      <div class="topbar-actions">
+        <button class="ghost" id="themeToggle" type="button" title="Alternar tema">Tema</button>
+        <button class="secondary" id="exportJsonBtn" type="button">Exportar JSON</button>
+        <button class="primary" id="newProjectBtn" type="button">+ Nova homologação</button>
+      </div>
+    </header>
+
+    <section class="filters" aria-label="Filtros">
+      <label class="search">
+        <span>Buscar</span>
+        <input id="searchInput" type="search" placeholder="Empresa, material, laboratório, norma..." />
+      </label>
+
+      <label>
+        <span>Status</span>
+        <select id="statusFilter">
+          <option value="">Todos</option>
+          <option value="em-andamento">Em andamento</option>
+          <option value="atencao">Atenção</option>
+          <option value="atrasado">Atrasado</option>
+          <option value="concluido">Concluído</option>
+          <option value="pausado">Pausado</option>
+        </select>
+      </label>
+
+      <label>
+        <span>Etapa</span>
+        <select id="stageFilter">
+          <option value="">Todas</option>
+        </select>
+      </label>
+
+      <label>
+        <span>Responsável</span>
+        <select id="ownerFilter">
+          <option value="">Todos</option>
+        </select>
+      </label>
+    </section>
+
+    <section id="dashboard" class="view active" data-view="dashboard">
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="panel-grid">
+        <section class="panel large">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Mapa executivo</p>
+              <h2>Homologações por etapa</h2>
+            </div>
+            <button class="ghost small" id="resetFiltersBtn" type="button">Limpar filtros</button>
+          </div>
+          <div class="stage-bars" id="stageBars"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Risco operacional</p>
+              <h2>Alertas críticos</h2>
+            </div>
+          </div>
+          <div id="alertsList" class="alerts-list"></div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Próximas ações</p>
+            <h2>Fila de decisões do especialista</h2>
+          </div>
+        </div>
+        <div class="decision-list" id="decisionList"></div>
+      </section>
+    </section>
+
+    <section id="kanban" class="view" data-view="kanban">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Esteira visual</p>
+            <h2>Pipeline de homologação</h2>
+          </div>
+          <p class="muted">Arraste visual não foi incluído de propósito nesta primeira versão: é mais seguro editar pelo formulário enquanto os dados ficam no navegador.</p>
+        </div>
+        <div class="kanban" id="kanbanBoard"></div>
+      </div>
+    </section>
+
+    <section id="projects" class="view" data-view="projects">
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Base de controle</p>
+            <h2>Projetos de homologação</h2>
+          </div>
+          <div class="inline-actions">
+            <button class="ghost small" id="exportCsvBtn" type="button">Exportar CSV</button>
+            <button class="ghost small" id="printBtn" type="button">Imprimir</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Empresa</th>
+                <th>Material</th>
+                <th>Etapa atual</th>
+                <th>Progresso</th>
+                <th>Status</th>
+                <th>Próxima ação</th>
+                <th>Prazo</th>
+                <th>Responsável</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="projectsTable"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section id="calendar" class="view" data-view="calendar">
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Gestão de prazo</p>
+            <h2>Agenda das próximas entregas</h2>
+          </div>
+        </div>
+        <div id="deadlineList" class="deadline-list"></div>
+      </section>
+    </section>
+
+    <section id="settings" class="view" data-view="settings">
+      <div class="panel-grid">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Portabilidade</p>
+              <h2>Importar e exportar dados</h2>
+            </div>
+          </div>
+          <p class="muted">
+            Esta versão roda 100% no GitHub Pages e salva os dados no <strong>localStorage</strong> do navegador.
+            Para trabalho real, exporte backups em JSON com frequência. A estrutura já foi preparada para migrar depois para Supabase.
+          </p>
+          <div class="stack">
+            <button class="primary" id="exportJsonBtn2" type="button">Baixar backup JSON</button>
+            <label class="file-input">
+              <span>Importar JSON</span>
+              <input type="file" id="importJsonInput" accept="application/json" />
+            </label>
+            <button class="danger" id="resetDataBtn" type="button">Restaurar dados de exemplo</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Como evoluir</p>
+              <h2>Próximos módulos recomendados</h2>
+            </div>
+          </div>
+          <ol class="roadmap">
+            <li>Login por perfil: especialista, laboratório, fornecedor e gestor.</li>
+            <li>Upload de laudos, relatórios, fotos de instalação e parecer técnico.</li>
+            <li>Workflow de aprovação com histórico de decisão.</li>
+            <li>Integração Supabase: tabelas de projetos, etapas, anexos e comentários.</li>
+            <li>Notificações automáticas para prazos vencidos e pendências externas.</li>
+          </ol>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="projectDialog" class="modal">
+    <form id="projectForm" method="dialog">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">Cadastro</p>
+          <h2 id="modalTitle">Nova homologação</h2>
+        </div>
+        <button type="button" class="ghost icon" id="closeDialogBtn" aria-label="Fechar">×</button>
+      </div>
+
+      <input type="hidden" id="projectId" />
+
+      <div class="form-grid">
+        <label>
+          <span>Empresa</span>
+          <input id="company" required placeholder="Ex.: Fundimisa" />
+        </label>
+        <label>
+          <span>Material / subconjunto</span>
+          <input id="material" required placeholder="Ex.: Ombreira E-clip" />
+        </label>
+        <label>
+          <span>Tipo de processo</span>
+          <select id="processType">
+            <option>Homologação</option>
+            <option>Ensaio de NC</option>
+            <option>Revalidação</option>
+            <option>Teste de campo</option>
+          </select>
+        </label>
+        <label>
+          <span>Laboratório</span>
+          <input id="lab" placeholder="Ex.: MIB / LAEDE" />
+        </label>
+        <label>
+          <span>Etapa atual</span>
+          <select id="currentStage"></select>
+        </label>
+        <label>
+          <span>Status</span>
+          <select id="status">
+            <option value="em-andamento">Em andamento</option>
+            <option value="atencao">Atenção</option>
+            <option value="atrasado">Atrasado</option>
+            <option value="concluido">Concluído</option>
+            <option value="pausado">Pausado</option>
+          </select>
+        </label>
+        <label>
+          <span>Responsável</span>
+          <input id="owner" placeholder="Nome do responsável" />
+        </label>
+        <label>
+          <span>Prazo da próxima ação</span>
+          <input id="nextDeadline" type="date" />
+        </label>
+      </div>
+
+      <label>
+        <span>Próxima ação necessária</span>
+        <input id="nextAction" placeholder="Ex.: Cobrar laudo MIB; agendar instalação em via; validar relatório..." />
+      </label>
+
+      <label>
+        <span>Ensaios / critérios aplicáveis</span>
+        <textarea id="tests" rows="3" placeholder="Ex.: Análise micrográfica; dureza Brinell; ensaio de tração ASTM E8; inspeção visual..."></textarea>
+      </label>
+
+      <label>
+        <span>Resumo técnico e observações</span>
+        <textarea id="summary" rows="4" placeholder="Registre contexto, histórico, pendências, riscos e decisão esperada."></textarea>
+      </label>
+
+      <div class="form-grid">
+        <label>
+          <span>Data de orçamento</span>
+          <input id="budgetDate" type="date" />
+        </label>
+        <label>
+          <span>Recebimento de amostras</span>
+          <input id="samplesDate" type="date" />
+        </label>
+        <label>
+          <span>Instalação de dormentes</span>
+          <input id="installationDate" type="date" />
+        </label>
+        <label>
+          <span>Relatório de ensaio</span>
+          <input id="reportUrl" placeholder="Link do laudo ou arquivo" />
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="danger ghost" id="deleteProjectBtn">Excluir</button>
+        <div>
+          <button type="button" class="ghost" id="cancelDialogBtn">Cancelar</button>
+          <button type="submit" class="primary">Salvar</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="kanbanCardTemplate">
+    <article class="kanban-card">
+      <div class="card-top">
+        <strong></strong>
+        <span class="status-pill"></span>
+      </div>
+      <p></p>
+      <div class="progress-line"><span></span></div>
+      <footer>
+        <small></small>
+        <button type="button" class="ghost small">Editar</button>
+      </footer>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
